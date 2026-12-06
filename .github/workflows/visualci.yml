@@ -1,0 +1,40 @@
+name: VisualCI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install pnpm
+        run: corepack enable
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - run: pnpm install
+
+      # The docs site, built from src/ (as `pnpm dev` serves it).
+      - name: Build the docs site
+        run: |
+          pnpm run gen-version
+          pnpm run gen-volar-dts
+          NODE_ENV=development NODE_OPTIONS=--max-old-space-size=6144 npx vite build
+
+      - name: Screenshot every demo
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" playwright-core@1.57.0 > /dev/null
+          cp .github/visualci/shoot.mjs .github/visualci/placeholder.png "$RUNNER_TEMP/pw/"
+          SITE_DIR="$PWD/site" timeout 25m node "$RUNNER_TEMP/pw/shoot.mjs"
+
+      - uses: DocSpring/visualci/clients/github-action@v0.2.33
+        with:
+          token: ${{ secrets.VISUALCI_TOKEN }}
+          upload: visualci-out
