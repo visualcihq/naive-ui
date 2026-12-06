@@ -83,8 +83,13 @@ async function worker(n) {
           const card = page.locator(`[id="${id}"]`);
           const name = join(out, theme, component, `${id.replace(/\.vue$/, "").replace(/[^A-Za-z0-9_-]+/g, "-")}.png`);
           mkdirSync(join(name, ".."), {recursive: true});
+          // A card taller than the window is captured while the page scrolls
+          // under the sticky header, so the window grows to fit it first.
+          const height = Math.ceil((await card.boundingBox()).height);
+          const tall = height > 800;
+          if (tall) await page.setViewportSize({width: 1440, height: height + 200});
           await card.scrollIntoViewIfNeeded();
-          await page.waitForTimeout(100);
+          await page.waitForTimeout(tall ? 400 : 100);
           // Like Playwright's toHaveScreenshot: capture until two shots in a row match.
           const shot = () => card.screenshot({animations: "disabled", caret: "hide"});
           let previous = await shot();
@@ -96,6 +101,7 @@ async function worker(n) {
             unstable++;
           }
           writeFileSync(name, previous);
+          if (tall) await page.setViewportSize({width: 1440, height: 900});
           shots++;
         }
         break;
