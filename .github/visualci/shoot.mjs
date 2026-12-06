@@ -53,6 +53,11 @@ await context.route("**/*", (route) => {
 });
 await context.clock.setFixedTime(new Date("2026-01-15T10:00:00Z"));
 
+// Demos that differ on every run: a countdown driven by its own timer, and a
+// virtual table of 1,000 x 1,000 cells whose scroll position isn't settled
+// when the screenshot is taken. They are left out.
+const live = new Set(["countdown/reset.vue", "data-table/virtual-x.vue"]);
+
 const jobs = themes.flatMap((theme) => components.map((component) => ({theme, component})));
 let shots = 0, failed = 0, unstable = 0;
 const WORKERS = Number(process.env.WORKERS || 6);
@@ -73,7 +78,7 @@ async function worker(n) {
         // the loading spinners show their arc (at 0 it is empty).
         await page.evaluate(() => document.querySelectorAll("svg").forEach((svg) => { svg.pauseAnimations?.(); svg.setCurrentTime?.(0.8); }));
         await page.waitForTimeout(500);
-        const ids = await page.$$eval(".demo-card", (cards) => cards.map((c) => c.id));
+        const ids = await page.$$eval(".demo-card", (cards) => cards.map((c) => c.id)).filter((id) => !live.has(`${component}/${id}`));
         for (const id of ids) {
           const card = page.locator(`[id="${id}"]`);
           const name = join(out, theme, component, `${id.replace(/\.vue$/, "").replace(/[^A-Za-z0-9_-]+/g, "-")}.png`);
