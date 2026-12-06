@@ -78,7 +78,7 @@ async function worker(n) {
         // the loading spinners show their arc (at 0 it is empty).
         await page.evaluate(() => document.querySelectorAll("svg").forEach((svg) => { svg.pauseAnimations?.(); svg.setCurrentTime?.(0.8); }));
         await page.waitForTimeout(500);
-        const ids = await page.$$eval(".demo-card", (cards) => cards.map((c) => c.id)).filter((id) => !live.has(`${component}/${id}`));
+        const ids = (await page.$$eval(".demo-card", (cards) => cards.map((c) => c.id))).filter((id) => !live.has(`${component}/${id}`));
         for (const id of ids) {
           const card = page.locator(`[id="${id}"]`);
           const name = join(out, theme, component, `${id.replace(/\.vue$/, "").replace(/[^A-Za-z0-9_-]+/g, "-")}.png`);
