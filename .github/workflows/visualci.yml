@@ -21,12 +21,12 @@ jobs:
 
       - run: pnpm install
 
-      # The docs site, built from src/ (as `pnpm dev` serves it).
+      # The docs site as production builds it, with naive-ui taken from src/.
       - name: Build the docs site
         run: |
           pnpm run gen-version
           pnpm run gen-volar-dts
-          NODE_ENV=development NODE_OPTIONS=--max-old-space-size=6144 npx vite build
+          NODE_ENV=production NODE_OPTIONS=--max-old-space-size=6144 npx vite build -c .github/visualci/vite.site.mts
 
       - name: Screenshot every demo
         run: |
