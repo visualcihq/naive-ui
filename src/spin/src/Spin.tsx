@@ -43,8 +43,7 @@ export const spinProps = {
     default: undefined
   },
   delay: Number,
-  ...exposedLoadingProps,
-  strokeWidth: Number
+  ...exposedLoadingProps
 }
 
 export type SpinProps = ExtractPublicPropTypes<typeof spinProps>
